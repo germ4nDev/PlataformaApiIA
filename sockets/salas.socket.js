@@ -3,7 +3,7 @@
     Gestión de salas por puerto y módulo. Al reconectar, el cliente debe volver a unirse
     (el SocketService de Angular lo hace automáticamente).
 */
-const { SALA_OPERACION, salaPuerto, esSalaValida } = require('../helpers/salas.helper');
+const { SALA_OPERACION, salaPuerto, esSalaValida, salaIdioma } = require('../helpers/salas.helper');
 const { puedeRecibirOperacion } = require('../middlewares/socket-auth');
 
 function registrarSalas(io) {
@@ -17,6 +17,17 @@ function registrarSalas(io) {
     });
     socket.on('leave-gnl', ({ puerto } = {}) => {
       if (puerto) socket.leave(salaPuerto(puerto, 'gnl'));
+    });
+
+    // CC-333: idioma del cliente (handshake auth.idioma y luego 'idioma' al cambiarlo); emitir() le manda los avisos traducidos
+    let salaDeIdioma = salaIdioma(socket.handshake?.auth?.idioma);
+    socket.join(salaDeIdioma);
+    socket.on('idioma', (valor) => {
+      const nueva = salaIdioma(valor);
+      if (nueva === salaDeIdioma) return;
+      socket.leave(salaDeIdioma);
+      salaDeIdioma = nueva;
+      socket.join(nueva);
     });
 
     // API genérica: socket.emit('unirse-sala', 'puerto:BUENAVENTURA:gate')

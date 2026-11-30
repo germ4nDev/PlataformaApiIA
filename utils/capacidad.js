@@ -150,7 +150,7 @@ function armarCapacidad({ nodos = [], bodegas = [], ocupaciones = [], puerto = n
     tendencia: {
       labels: serieBase.labels,
       series: [...acumulado.entries()].map(([cat, celdas]) => ({
-        categoria: CATEGORIAS[cat] || cat, valores: celdas.map((c) => (c.n ? C.redondear(c.suma / c.n, 1) : null)),
+        codigo: cat, categoria: CATEGORIAS[cat] || cat, valores: celdas.map((c) => (c.n ? C.redondear(c.suma / c.n, 1) : null)),
       })),
     },
     cobertura: { conDato: conDato.length, total: filas.length },

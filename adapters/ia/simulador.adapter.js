@@ -163,7 +163,7 @@ class SimuladorAdapter {
       toolInput: {
         alertas,
         tendencias: [],
-        resumenTurno: alertas.length ? `Simulador: ${alertas.length} alerta(s) a partir de señales deterministas.` : 'Simulador: sin señales relevantes.',
+        resumenTurno: alertas.length ? `Simulador: ${alertas.length} alerta(s) a partir de señales deterministas.` : 'Simulador: sin señales relevantes.',   // frases en PORTTOS.API.IA
         datosInsuficientes: (foto.calidad?.modulosSinDato || []).map((m) => m.modulo),
       },
       toolUseId: 'simulador',

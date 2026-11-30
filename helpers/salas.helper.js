@@ -3,6 +3,8 @@
     Salas de Socket.IO: convención única de nombres para segmentar el tiempo real.
       - SALA_OPERACION: clientes autorizados a recibir datos operativos (radar AIS, crons...).
       - puerto:{PUERTO}:{modulo}: datos de un módulo para un puerto (ej. puerto:BUENAVENTURA:gnl).
+      - idioma:{sigla}: idioma que eligió el cliente (lo avisa con 'idioma'; CC-333). La maneja el API, no se entra con 'unirse-sala':
+        socket.helper.emitir manda a cada idioma sus avisos traducidos.
 */
 const SALA_OPERACION = 'operacion';
 const MODULOS = ['gnl', 'mapa', 'gate', 'maritimo', 'bodegas', 'contenedores', 'granel', 'suelta', 'capacidad', 'noticias'];
@@ -25,4 +27,12 @@ function esSalaValida(sala) {
   return typeof sala === 'string' && PATRON_SALA_PUERTO.test(sala);
 }
 
-module.exports = { SALA_OPERACION, MODULOS, normalizarPuerto, salaPuerto, esSalaValida };
+const PREFIJO_IDIOMA = 'idioma:';
+/** 'EN-us' → 'en'; algo que no es sigla → 'es' (el idioma de siempre). */
+function siglaIdioma(valor) {
+  const s = String(valor || '').replace(/"/g, '').trim().toLowerCase().slice(0, 2);
+  return /^[a-z]{2}$/.test(s) ? s : 'es';
+}
+const salaIdioma = (valor) => `${PREFIJO_IDIOMA}${siglaIdioma(valor)}`;
+
+module.exports = { SALA_OPERACION, MODULOS, PREFIJO_IDIOMA, normalizarPuerto, salaPuerto, esSalaValida, siglaIdioma, salaIdioma };

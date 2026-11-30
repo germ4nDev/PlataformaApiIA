@@ -94,6 +94,9 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+// Traducciones de Porttos, fase 4: idioma de la petición (x-idioma / Accept-Language) para los textos que arma el API
+app.use(require('./helpers/idioma.helper').middleware);
+app.use(require('./helpers/idioma.helper').traducirRespuesta);
 
 // ================================================
 // === MIDDLEWARES ===
@@ -110,6 +113,7 @@ app.use(validarDominio);
 // === RUTAS DE LA API ===
 // ================================================
 // PLATAFORMA
+app.use('/', require('./routes/bienvenida.routes')); // usuario 2026-11-29: bienvenida (GET /) con el estilo del portal: el API está arriba
 app.use('/api/salud', require('./routes/salud.routes')); // CC-279: latido de la web (sin sesión): API viva y base de datos
 app.use('/api/dashboard', require("./routes/dashboard.routes"));
 app.use("/api/actividades", require("./routes/actividades.routes"));
@@ -121,17 +125,17 @@ app.use("/api/sliders", require("./routes/sliders-inicio.routes"));
 app.use("/api/colores", require("./routes/colores-settings.routes"));
 app.use("/api/tipos-item", require("./routes/tipos-item.routes"));
 app.use("/api/items", require("./routes/items.routes"));
-app.use("/api/db-setup", require("./routes/db-setup"));
-app.use("/api/bibliotecas", require("./routes/bibliotecas"));
+app.use("/api/db-setup", require("./routes/db-setup.routes"));
+app.use("/api/bibliotecas", require("./routes/bibliotecas.routes"));
 app.use("/api/galerias", require("./routes/galerias.routes"));
-app.use("/api/tipos-galeria", require("./routes/tipos-galeria"));
-app.use("/api/formatos-galeria", require("./routes/formatos-galeria"));
+app.use("/api/tipos-galeria", require("./routes/tipos-galeria.routes"));
+app.use("/api/formatos-galeria", require("./routes/formatos-galeria.routes"));
 app.use('/api/tipos-scripts', require('./routes/tipos-scripts.routes'));
-app.use('/api/scripts', require('./routes/scripts'));
+app.use('/api/scripts', require('./routes/scripts.routes'));
 app.use("/api/roles", require("./routes/roles.routes"));
 app.use("/api/usuarios", require("./routes/usuarios.routes"));
 app.use("/api/usuarios-roles", require("./routes/usuarios-roles.routes"));
-app.use("/api/ia", require("./routes/ia"));
+app.use("/api/ia", require("./routes/ia.routes"));
 // Capa de análisis con IA de Porttos (fase 1: fotos de KPI, señales y foto operativa; IA_ENABLED en el .env)
 app.use('/api/dominios', require('./routes/dominios/dominios.routes')); // Dominio → aplicación (OT-012, migración 026)
 app.use('/api/layout-telefono', require('./routes/layout-telefono/layout-telefono.routes')); // Layout de la web embebida en el teléfono (OT-017, migración 031)
@@ -147,8 +151,8 @@ app.use('/api/layout', require('./routes/layout.routes'));
 app.use('/api/usuarios-widgets', require('./routes/usuarios-widgets.routes'));
 app.use('/api/sesiones', require('./routes/sesiones.routes'));
 app.use('/api/lista-precios', require('./routes/lista-precios.routes'));
-app.use('/api/aprovisionamientos', require('./routes/aprovisionamientos')); // OT-030
-app.use('/api/paises', require('./routes/paises')); // Utilidades › Países
+app.use('/api/aprovisionamientos', require('./routes/aprovisionamientos.routes')); // OT-030
+app.use('/api/paises', require('./routes/paises.routes')); // Utilidades › Países
 app.use('/api/parametros', require('./routes/parametros-sistema.routes'));
 app.use('/api/pestanas', require('./routes/pestanas.routes'));
 app.use('/api/tipos-widget', require('./routes/tipos-widget.routes'));
@@ -158,48 +162,48 @@ app.use('/api/tipos-pestana', require('./routes/tipos-pestana.routes'));
 app.use("/api/aplicaciones", require("./routes/aplicaciones.routes"));
 app.use("/api/versiones", require("./routes/versiones-ap.routes"));
 app.use("/api/paquetes", require("./routes/paquetes.routes"));
-app.use("/api/items-paquete", require("./routes/items-paquete"));
+app.use("/api/items-paquete", require("./routes/items-paquete.routes"));
 app.use("/api/modulos-paquete", require("./routes/modulos-paquete.routes"));
-app.use("/api/modulos", require("./routes/modulos-ap"));
-app.use("/api/suites", require("./routes/suites-ap"));
+app.use("/api/modulos", require("./routes/modulos-ap.routes"));
+app.use("/api/suites", require("./routes/suites-ap.routes"));
 
 // CONEXIONES BD
-app.use("/api/conexiones-bd", require("./routes/conexiones-bd"));
-app.use("/api/servidores", require("./routes/servidores"));
+app.use("/api/conexiones-bd", require("./routes/conexiones-bd.routes"));
+app.use("/api/servidores", require("./routes/servidores.routes"));
 
 // SUSCRIPTORES
-app.use("/api/suscriptores", require("./routes/suscriptores"));
+app.use("/api/suscriptores", require("./routes/suscriptores.routes"));
 app.use("/api/empresas-sc", require("./routes/empresas-sc.routes"));
 app.use("/api/usuarios-sc", require("./routes/usuarios-sc.routes"));
 app.use("/api/usuarios-empresas-sc", require("./routes/usuarios-empresas-sc.routes"));
 app.use("/api/paquetes-sc", require("./routes/paquetes-sc.routes"));
 
 // TICKETS
-app.use("/api/tipos-estados", require("./routes/tipos-estados"));
-app.use("/api/estados", require("./routes/estados"));
-app.use("/api/tickets-ap", require("./routes/tickets-ap"));
-app.use("/api/requerimientos-tk", require("./routes/requerimientos-tk"));
-app.use("/api/seguimientos-tk", require("./routes/seguimientos-rq"));
-app.use("/api/clases-ticket", require("./routes/clases-ticket"));
+app.use("/api/tipos-estados", require("./routes/tipos-estados.routes"));
+app.use("/api/estados", require("./routes/estados.routes"));
+app.use("/api/tickets-ap", require("./routes/tickets-ap.routes"));
+app.use("/api/requerimientos-tk", require("./routes/requerimientos-tk.routes"));
+app.use("/api/seguimientos-tk", require("./routes/seguimientos-rq.routes"));
+app.use("/api/clases-ticket", require("./routes/clases-ticket.routes"));
 
 // SITIOS
-app.use("/api/sitios-ap", require("./routes/sitios-ap"));
-app.use("/api/contenidos-el", require("./routes/contenidos-el"));
-app.use("/api/enlaces-st", require("./routes/enlaces-st"));
+app.use("/api/sitios-ap", require("./routes/sitios-ap.routes"));
+app.use("/api/contenidos-el", require("./routes/contenidos-el.routes"));
+app.use("/api/enlaces-st", require("./routes/enlaces-st.routes"));
 
 // IDIOMAS
-app.use("/api/idiomas", require("./routes/idiomas"));
-app.use("/api/textos-id", require("./routes/textos-id"));
+app.use("/api/idiomas", require("./routes/idiomas.routes"));
+app.use("/api/textos-id", require("./routes/textos-id.routes"));
 // OT-027: llaves de traducción (Utilidades › Traducciones)
-app.use("/api/traducciones", require("./routes/traducciones"));
+app.use("/api/traducciones", require("./routes/traducciones.routes"));
 
 // LOGS
-app.use("/api/tios-logs", require("./routes/tipos-logs"));
+app.use("/api/tios-logs", require("./routes/tipos-logs.routes"));
 // OT-021: la web llama /api/tipos-logs; /api/tios-logs (errata) queda por compatibilidad
-app.use("/api/tipos-logs", require("./routes/tipos-logs"));
-app.use("/api/logs-actividades", require("./routes/logs-actividades"));
-app.use("/api/logs-actualizaciones", require("./routes/logs-actualizaciones"));
-app.use("/api/logs-transacciones", require("./routes/logs-transacciones"));
+app.use("/api/tipos-logs", require("./routes/tipos-logs.routes"));
+app.use("/api/logs-actividades", require("./routes/logs-actividades.routes"));
+app.use("/api/logs-actualizaciones", require("./routes/logs-actualizaciones.routes"));
+app.use("/api/logs-transacciones", require("./routes/logs-transacciones.routes"));
 
 // TCLP
 // Rutas de cada aplicación (Porttos: apps/porttos/index.js), en el mismo punto y orden que antes

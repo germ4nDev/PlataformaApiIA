@@ -7,6 +7,8 @@ const { TicketAPModel, TicketAPDTO } = require('../models/ticket-ap');
 const { getIO } = require('../helpers/socket.helper');
 
 class TicketAPService {
+  // CC-337: el evento es 'tickets-actualizados' (el que escuchan la lista y el tablero de la web); antes salía 'tickets-ap-actualizados'
+  // y la lista de tickets no se refrescaba sola.
   constructor() {
     this.model = TicketAPModel(sequelize);
   }
@@ -49,7 +51,7 @@ class TicketAPService {
     return await sequelize.transaction(async (t) => {
       const nuevo = await this.model.create(dataDTO, { transaction: t });
 
-      getIO().emit('tickets-ap-actualizados', {
+      getIO().emit('tickets-actualizados', {
         action: 'create',
         msg: `Ticket creado: ${nuevo.nombreTicket}`
       });
@@ -83,7 +85,7 @@ class TicketAPService {
         transaction: t
       });
 
-      getIO().emit('tickets-ap-actualizados', {
+      getIO().emit('tickets-actualizados', {
         action: 'update',
         msg: `Ticket actualizado: ${actualizado.nombreTicket}`
       });
@@ -108,7 +110,7 @@ class TicketAPService {
         transaction: t
       });
 
-      getIO().emit('tickets-ap-actualizados', {
+      getIO().emit('tickets-actualizados', {
         action: 'delete',
         msg: `Ticket eliminado: ${nombreTicket}`
       });

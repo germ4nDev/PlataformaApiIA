@@ -9,6 +9,8 @@
 */
 const crypto = require('crypto');
 const C = require('./tablero-comun');
+/** TRM con dos decimales (formato colombiano); aparte para que la frase «… COP por dólar» se lea entera y se traduzca. */
+const trmConDecimales = (v) => Number(v).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const TEMAS = Object.freeze([
   { categoria: 'PUERTOS', nombre: 'Puertos', consulta: 'puerto Buenaventura OR "sociedad portuaria" OR Supertransporte OR SPRBUN OR "terminal portuario" Colombia' },
@@ -140,7 +142,7 @@ function armarNoticias({ noticias = [], trm = [], eventos = [], alertasClima = [
         // Texto con '$' para que la tarjeta no la abrevie a "4K"; el valor completo va debajo
         serie: trmOrden.length > 1 ? { 'Últimos datos': { labels: [...trmOrden].reverse().map((t) => String(t.fecha).slice(0, 10)), valores: [...trmOrden].reverse().map((t) => Number(t.valor)) } } : null,
         titulo: 'TRM HOY', valor: trmHoy ? `$${Math.round(Number(trmHoy.valor)).toLocaleString('es-CO')}` : 0, unidad: 'COP', colorBorde: 'borde-green', icono: 'feather icon-dollar-sign',
-        valorCompleto: trmHoy ? `${Number(trmHoy.valor).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} COP por dólar` : null,
+        valorCompleto: trmHoy ? `${trmConDecimales(trmHoy.valor)} COP por dólar` : null,
         subtitulo: trmHoy ? `${variacion === null ? 'Banco de la República' : `${variacion > 0 ? '▲' : variacion < 0 ? '▼' : '='} ${Math.abs(variacion)} % vs. anterior`}` : 'Sin dato de TRM',
       }),
       PTT_NOT_KPI_NOTICIAS: C.kpi({

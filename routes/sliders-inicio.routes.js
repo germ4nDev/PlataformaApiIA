@@ -13,7 +13,7 @@ const {
     createSlider,
     updateSlider,
     deleteSlider
-} = require("../controllers/sliders-inicio");
+} = require("../controllers/sliders-inicio.controller");
 const { validarPermiso } = require('../middlewares/validar-permiso');
 const { validarJWT } = require('../middlewares/validar-jwt');
 const { validarSesion } = require('../middlewares/validar-sesion');

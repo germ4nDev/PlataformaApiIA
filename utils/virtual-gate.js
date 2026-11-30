@@ -117,7 +117,8 @@ function resumenKpis(citas, infoBodegas) {
   const sinPeso = (lista) => lista.filter((c) => c.peso_bascula_ton === null).length;
   const por = Object.fromEntries(Object.entries(tipo).map(([k, f]) => [k, citas.filter(f)]));
   const sat = C.num(infoBodegas?.saturacionPromedio);
-  const notaPeso = (lista) => (sinPeso(lista) ? ` · ${sinPeso(lista)} sin pesaje` : '');
+  // Frases completas (no pegadas por partes): el API las traduce enteras con su llave PORTTOS.API.VIRTUAL_GATE.*
+  const conPeso = (lista, n, unidad) => (sinPeso(lista) ? `${n} ${unidad} · ${sinPeso(lista)} sin pesaje` : `${n} ${unidad}`);
   return {
     totalCamiones: activas.length,
     validados: activas.filter(esAtendida).length,
@@ -125,9 +126,9 @@ function resumenKpis(citas, infoBodegas) {
     totalContenedores: por.contenedor.length,
     subtituloContenedores: `${por.contenedor.filter((c) => !esFinal(c)).length} activas · ventana 48 h`,
     totalGranel: sumarPeso(por.granel),
-    subtituloGranel: `${por.granel.length} camiones${notaPeso(por.granel)}`,
+    subtituloGranel: conPeso(por.granel, por.granel.length, 'camiones'),
     totalCargaSuelta: sumarPeso(por.suelta),
-    subtituloCargaSuelta: `${por.suelta.length} turnos${notaPeso(por.suelta)}`,
+    subtituloCargaSuelta: conPeso(por.suelta, por.suelta.length, 'turnos'),
     totalRoro: por.roro.length,
     subtituloRoro: `${por.roro.filter((c) => !esFinal(c)).length} activas · ventana 48 h`,
     saturacionBodegas: sat === null ? null : `${C.redondear(sat, 1)}%`,
@@ -251,7 +252,9 @@ function alertas(citas) {
         placa: c.placa,
         terminal: c.terminal,
         minutos: c.tiempo_espera_minutos,
-        mensaje: `Unidad ${c.placa || 'sin placa'} lleva ${c.tiempo_espera_minutos} min${c.ubicacion ? ` en ${c.ubicacion}` : ''}.`,
+        mensaje: c.ubicacion
+          ? `Unidad ${c.placa || 'sin placa'} lleva ${c.tiempo_espera_minutos} min en ${c.ubicacion}.`
+          : `Unidad ${c.placa || 'sin placa'} lleva ${c.tiempo_espera_minutos} min.`,
         timestamp: c.fecha_hora_cita,
       };
     });

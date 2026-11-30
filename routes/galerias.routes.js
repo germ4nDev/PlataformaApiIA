@@ -12,7 +12,7 @@ const {
     createGaleria,
     updateGaleria,
     deleteGaleria
-} = require("../controllers/galerias");
+} = require("../controllers/galerias.controller.controller");
 const { validarPermiso } = require('../middlewares/validar-permiso');
 
 const router = Router();

@@ -45,6 +45,9 @@ const HERRAMIENTAS_DATOS = Object.freeze([
   // CC-306: lo que se viene en las próximas 24 h en todas las pestañas (el cuello de botella que calcula Porttos)
   { name: 'pronosticos_puerto', description: 'Lo que se complica en las próximas 24 h en el puerto, juntando los pronósticos de muelles, patios y bodegas, gate, granel y RoRo, y GNL: el cuello de botella, cuántos riesgos hay por nivel y la lista de riesgos (frente, nombre, nivel, en cuántas horas y a qué hora). Úsala para preguntas sobre qué viene, qué se va a complicar o dónde actuar primero.',
     input_schema: { type: 'object', properties: { puerto } } },
+  // CC-325 (fase 5 de prevención): cuánto se puede confiar en esos pronósticos
+  { name: 'precision_pronosticos', description: 'Qué tanto aciertan los pronósticos de prevención del puerto en los últimos 7 o 30 días, por frente: tasa de acierto (de lo anunciado, cuánto pasó), cobertura (de los críticos que pasaron, cuántos se anunciaron), error en horas, acierto por anticipación y el resultado de las decisiones aprobadas o descartadas. Úsala cuando pregunten si se puede confiar en un pronóstico o si las decisiones sirvieron. Con pocos datos, dilo.',
+    input_schema: { type: 'object', properties: { puerto, dias: { type: 'integer', enum: [7, 30] } } } },
 ]);
 
 const HERRAMIENTA_RESPONDER = Object.freeze({
@@ -84,7 +87,7 @@ const PESTANAS = Object.freeze({
   TLC_MAPA: { nombre: 'Mapa logístico', modulos: ['maritimo', 'viales', 'capacidad'], herramientas: ['foto_operativa', 'estado_maritimo', 'alertas_tempranas'] },
   TLC_NOTICIAS: { nombre: 'Noticias', modulos: [], herramientas: ['noticias_puerto'] },
   // CC-306: el panel Cerebro IA del encabezado (no es una pestaña de PTL_Pestanas): lo que se viene en todas
-  TLC_CEREBRO: { nombre: 'Cerebro IA', modulos: [], herramientas: ['pronosticos_puerto', 'foto_operativa'] },
+  TLC_CEREBRO: { nombre: 'Cerebro IA', modulos: [], herramientas: ['pronosticos_puerto', 'foto_operativa', 'precision_pronosticos'] },
 });
 
 /** Preguntas sugeridas por pestaña (las muestra el asistente al abrirse; en español, como responde). */
