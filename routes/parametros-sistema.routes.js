@@ -19,10 +19,10 @@ const {
 const router = Router();
 
 // 🟢 Obtener todos los parámetros
-router.get("/", getParametros);
+router.get("/", validarJWT, getParametros);
 
 // 🟢 Obtener un parámetro específico
-router.get("/:id", getParametroByCodigo);
+router.get("/:id", validarJWT, getParametroByCodigo);
 
 // 🟢 Crear un nuevo parámetro  , validarPermiso('ACT_SYST_CREAR') , validarPermiso('ACT_SYST_ACTUALIZAR') , validarPermiso('ACT_SYST_ELIMINAR')
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_SYST_CREAR')], createParametro);

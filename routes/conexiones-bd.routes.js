@@ -18,9 +18,9 @@ const router = Router();
 // router.use(validarJWT);
 // router.use(validarSesion);
 
-router.get("/", getConexiones);
+router.get("/", validarJWT, getConexiones);
 
-router.get("/:id", getConexionById);
+router.get("/:id", validarJWT, getConexionById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_CONEXIONES_CREAR')], createConexion);
 

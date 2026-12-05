@@ -16,7 +16,7 @@ class LogsActualizacionService {
    */
   async getLogsActualizaciones() {
     return await this.model.findAll({
-      order: [['fechaCreacion', 'DESC']]
+      order: [['fecha', 'DESC']]
     });
   }
 

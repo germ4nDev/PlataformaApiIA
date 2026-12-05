@@ -22,9 +22,9 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getUsuariosRoles);
+router.get("/", validarJWT, getUsuariosRoles);
 
-router.get("/:id", getUsuarioRoleById);
+router.get("/:id", validarJWT, getUsuarioRoleById);
 
 router.post('/sincronizar', [validarJWT, validarSesion, validarPermiso('ACT_USUSC_ROLES')], sincronizarRoles);
 

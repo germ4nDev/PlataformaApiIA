@@ -23,11 +23,11 @@ const router = Router();
 //router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getUsuariosSC);
+router.get("/", validarJWT, getUsuariosSC);
 
-router.get("/:id", getUsuarioSCById);
+router.get("/:id", validarJWT, getUsuarioSCById);
 
-router.get("/suscriptor/:codigoSuscriptor", getUsuariosSCBySuscriptorCode);
+router.get("/suscriptor/:codigoSuscriptor", validarJWT, getUsuariosSCBySuscriptorCode);
 
 router.post('/cargue-masivo', [validarJWT, validarSesion, validarPermiso('ACT_USUSC_CARGUE')], uploadMasivoUsuariosSC);
 

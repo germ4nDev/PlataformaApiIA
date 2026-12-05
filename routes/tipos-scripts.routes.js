@@ -19,9 +19,9 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getTiposScripts);
+router.get("/", validarJWT, getTiposScripts);
 
-router.get("/:id", getTipoScriptById);
+router.get("/:id", validarJWT, getTipoScriptById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_TIPOSSCRIPT_CREAR')], createTipoScript);
 

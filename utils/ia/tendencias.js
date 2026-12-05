@@ -106,8 +106,9 @@ function tendenciaKpi(kpi, ventana, filas, ahora = new Date()) {
   const pendiente = pendienteDia(actuales);
   const ultimo = actuales.length ? actuales[actuales.length - 1].valor : null;
   const simulado = fuente.some((f) => f.simulado && Date.parse(f.periodo) >= desde);
-  const deseable = deseableDe(kpi.codigo);
-  const umbrales = umbralesDe(kpi.codigo);
+  // Un KPI fuera del catálogo por puerto (p. ej. los del tablero del sistema) trae sus umbrales y su sentido deseable en la definición
+  const umbrales = kpi.umbrales !== undefined ? kpi.umbrales : umbralesDe(kpi.codigo);
+  const deseable = kpi.deseable !== undefined ? kpi.deseable : deseableDe(kpi.codigo);
 
   let cambioPct = null;
   if (actual !== null && referencia !== null) {

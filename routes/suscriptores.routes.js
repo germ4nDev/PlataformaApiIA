@@ -21,7 +21,7 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getSuscriptores);
+router.get("/", validarJWT, getSuscriptores);
 
 router.get("/:id", [validarJWT, validarSesion], getSuscriptorById);
 

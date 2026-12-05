@@ -12,9 +12,9 @@ const router = Router();
 /// router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getLogs);
+router.get("/", validarJWT, getLogs);
 
-router.get("/:id", getLogById);
+router.get("/:id", validarJWT, getLogById);
 
 router.post("/", [validarJWT, validarSesion], createLog);
 

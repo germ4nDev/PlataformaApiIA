@@ -172,7 +172,9 @@ class HistorialFacturacionService {
 
   async deleteHistorial(codigoHistorial) {
     return await sequelize.transaction(async (t) => {
-      await this.model.destroy({ where: { codigoHistorial }, transaction: t });
+      const borrados = await this.model.destroy({ where: { codigoHistorial }, transaction: t });
+      // CC-350: antes respondía «eliminado» aunque el código no existiera
+      if (!borrados) throw { statusCode: 404, msg: 'No existe un historial de facturación con ese código.' };
       return true;
     });
   }

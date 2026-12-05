@@ -22,7 +22,7 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getSeguimientos);
+router.get("/", validarJWT, getSeguimientos);
 
 router.get("/:id", validarJWT, getSeguimientoById);
 

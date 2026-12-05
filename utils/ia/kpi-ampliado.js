@@ -47,6 +47,7 @@ const redondear = (v) => (v === null || !Number.isFinite(v) ? null : Math.abs(v)
 function acotar(v, unidad) {
   if (v === null) return null;
   const x = Math.max(0, v);
+  if (unidad === 'nivel') return Math.min(2, x);   // estado general del tablero del sistema: 0 verde, 1 ámbar, 2 rojo
   return unidad === '%' ? Math.min(100, x) : x;
 }
 
@@ -122,7 +123,7 @@ function proyeccionDe(kpi, filas, def, ahoraMs) {
   if (base.length < def.minimo) return { ...meta, disponible: false, motivo: 'HISTORIA_INSUFICIENTE' };
   const proy = proyectar(base, def.paso, def.pasos, kpi.unidad);
   if (!proy) return { ...meta, disponible: false, motivo: 'SIN_DATOS' };
-  const umbrales = umbralesDe(kpi.codigo);
+  const umbrales = umbralesDeKpi(kpi);
   const final = proy.valores[proy.valores.length - 1];
   const cruce = cruceUmbral(proy, umbrales, base[base.length - 1].valor);
   return {
@@ -143,6 +144,18 @@ function armarKpiAmpliado({ widget, hora = [], dia = [] }, ahora = new Date()) {
   const codigo = WIDGET_KPI[widget] || null;
   const kpi = codigo ? POR_CODIGO.get(codigo) : null;
   if (!kpi) return { widget, codigo: null, disponible: false, conPorQue: false, motivo: 'SIN_CATALOGO' };
+  return armarAmpliadoDe(widget, kpi, { hora, dia }, ahora);
+}
+
+/** Umbrales de un KPI: los de su definición si los trae (KPI fuera del catálogo por puerto); si no, los del catálogo. */
+const umbralesDeKpi = (kpi) => (kpi.umbrales !== undefined ? kpi.umbrales : umbralesDe(kpi.codigo));
+
+/**
+ * Lo mismo para cualquier KPI con su definición { codigo, unidad, umbrales?, deseable? } (el tablero del sistema la trae de
+ * apps/porttos/utils/sistema/catalogo-sistema; no está en el catálogo por puerto). hora y dia: [{ codigoKpi, periodo, prom, simulado? }].
+ */
+function armarAmpliadoDe(widget, kpi, { hora = [], dia = [] } = {}, ahora = new Date()) {
+  const codigo = kpi.codigo;
   const ahoraMs = ahora.getTime();
   const filas = {
     hora: hora.filter((f) => f.codigoKpi === codigo),
@@ -155,7 +168,7 @@ function armarKpiAmpliado({ widget, hora = [], dia = [] }, ahora = new Date()) {
   });
   return {
     widget, codigo, disponible: true, conPorQue: true, conHistoria: filas.hora.length + filas.dia.length > 0,
-    unidad: kpi.unidad, umbrales: umbralesDe(codigo),
+    unidad: kpi.unidad, umbrales: umbralesDeKpi(kpi),
     simulado: [...filas.hora, ...filas.dia].some((f) => f.simulado),
     series, tendencias,
     proyecciones: Object.fromEntries(PROYECCIONES.map((d) => [d.codigo, proyeccionDe(kpi, filas, d, ahoraMs)])),
@@ -189,4 +202,4 @@ function agregarMensual(r, puntos) {
 /** Llave i18n de la definición de un KPI del catálogo (familia PORTTOS.WIDGETS.SHARED.KPI_CARD_TCL.DEFINITION.*). */
 const llaveDefinicion = (codigo) => `PORTTOS.WIDGETS.SHARED.KPI_CARD_TCL.DEFINITION.${String(codigo).toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
 
-module.exports = { RANGOS, PROYECCIONES, proyectar, nivelDe, cruceUmbral, armarKpiAmpliado, agregarMensual, etiqueta, llaveDefinicion };
+module.exports = { RANGOS, PROYECCIONES, proyectar, nivelDe, cruceUmbral, armarKpiAmpliado, armarAmpliadoDe, agregarMensual, etiqueta, llaveDefinicion };

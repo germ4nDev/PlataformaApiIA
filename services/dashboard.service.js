@@ -5,14 +5,12 @@ const dashboardRepository = require('./../repositories/plataforma/dashboard.repo
 // 2. Importamos las funciones factory de los modelos
 const { PaqueteModel } = require('./../models/paquete');
 const { UsuarioModel } = require('./../models/usuario');
-const { TicketAPModel } = require('./../models/ticket-ap');
 const { AplicacionModel } = require('./../models/aplicacion'); // Ajusta según el nombre real de tu modelo
 const { SuscriptorModel } = require('./../models/suscriptor');
 
 // 3. Inicializamos los modelos pasándoles la instancia de sequelize
 const PTL_Paquetes = PaqueteModel(sequelize);
 const PTL_Usuarios = UsuarioModel(sequelize);
-const PTLTickets = TicketAPModel(sequelize);
 const PTL_Aplicaciones = AplicacionModel(sequelize);
 const PTL_Suscriptores = SuscriptorModel(sequelize);
 
@@ -23,7 +21,6 @@ class DashboardService {
       const total = await PTL_Usuarios.count({
         where: { isOnline: true }
       });
-      console.log('total conectados', total);
 
       return { total };
     } catch (error) {
@@ -46,57 +43,6 @@ class DashboardService {
       };
     } catch (error) {
       throw new Error(`Error al obtener KPIs totales: ${error.message}`);
-    }
-  }
-
-  // 2. Obtener paquetes activos agrupados por nombre comercial (mapeado como suscriptor)
-  async getPaquetesPorSuscriptor() {
-    try {
-      // 1. Paquetes Activos
-      const activos = await PTL_Paquetes.findAll({
-        attributes: [
-          ['nombrePaquete', 'suscriptor'],
-          [sequelize.fn('COUNT', sequelize.col('codigoPaquete')), 'cantidad']
-        ],
-        where: { estadoPaquete: true },
-        group: ['nombrePaquete'],
-        raw: true
-      });
-
-      // 2. Paquetes Inactivos / Vencidos
-      const inactivos = await PTL_Paquetes.findAll({
-        attributes: [
-          ['nombrePaquete', 'suscriptor'],
-          [sequelize.fn('COUNT', sequelize.col('codigoPaquete')), 'cantidad']
-        ],
-        where: { estadoPaquete: false },
-        group: ['nombrePaquete'],
-        raw: true
-      });
-
-      return {
-        activos,
-        inactivos
-      };
-    } catch (error) {
-      throw new Error(`Error en servicio de paquetes: ${error.message}`);
-    }
-  }
-
-  // 3. Obtener resumen de tickets por estado usando PTLTickets
-  async getResumenTickets() {
-    try {
-      const abiertos = await PTLTickets.count({ where: { estado: 'abierto' } });
-      const enProceso = await PTLTickets.count({ where: { estado: 'en_proceso' } });
-      const resueltos = await PTLTickets.count({ where: { estado: 'resuelto' } });
-
-      return {
-        abiertos,
-        enProceso,
-        resueltos
-      };
-    } catch (error) {
-      throw new Error(`Error en servicio de tickets: ${error.message}`);
     }
   }
 

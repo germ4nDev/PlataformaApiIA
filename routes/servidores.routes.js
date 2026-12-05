@@ -20,9 +20,9 @@ const router = Router();
 router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getServidores);
+router.get("/", validarJWT, getServidores);
 
-router.get("/:id", getServidorById);
+router.get("/:id", validarJWT, getServidorById);
 
 router.post("/", [validarJWT, validarPermiso('ACT_SERVIDORES_CREAR')], createServidor);
 

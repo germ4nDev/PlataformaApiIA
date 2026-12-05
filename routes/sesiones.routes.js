@@ -23,13 +23,13 @@ const router = Router();
 // router.use(validarJWT);
 // , [ validarPermiso('ACT_SESIONES_VER') ],
 
-router.get("/", getSesionesActivas);
+router.get("/", validarJWT, getSesionesActivas);
 
-router.get("/activaas", getSesionesActivas);
+router.get("/activaas", validarJWT, getSesionesActivas);
 
-router.get("/:id", getSesionById);
+router.get("/:id", validarJWT, getSesionById);
 
-router.post("/", registrarSesion);
+router.post("/", validarJWT, registrarSesion);
 
 router.post('/contexto', [validarJWT], actualizarContextoSesion);
 

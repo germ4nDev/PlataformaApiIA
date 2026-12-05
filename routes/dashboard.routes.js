@@ -8,13 +8,13 @@ const router = Router();
 // router.use(validarSesion);
 
 // Endpoints del Dashboard
-router.get('/usuarios-conectados', dashboardController.obtenerUsuariosConectados);
-router.get('/paquetes-suscriptor', dashboardController.obtenerPaquetesPorSuscriptor);
-router.get('/resumen-tickets', dashboardController.obtenerResumenTickets);
-router.get('/kpi-totales', dashboardController.obtenerKpiTotales);
+router.get('/usuarios-conectados', validarJWT, dashboardController.obtenerUsuariosConectados);
+router.get('/paquetes-suscriptor', validarJWT, dashboardController.obtenerPaquetesPorSuscriptor);
+router.get('/resumen-tickets', validarJWT, dashboardController.obtenerResumenTickets);
+router.get('/kpi-totales', validarJWT, dashboardController.obtenerKpiTotales);
 
-router.get('/grafica-paquetes', dashboardController.obtenerPaquetesPorSuscriptor);
-router.get('/grafica-tickets', dashboardController.obtenerResumenTickets);
-router.get('/grafica-facturacion', dashboardController.obtenerFacturacionMRR);
+router.get('/grafica-paquetes', validarJWT, dashboardController.obtenerPaquetesPorSuscriptor);
+router.get('/grafica-tickets', validarJWT, dashboardController.obtenerResumenTickets);
+router.get('/grafica-facturacion', validarJWT, dashboardController.obtenerFacturacionMRR);
 
 module.exports = router;

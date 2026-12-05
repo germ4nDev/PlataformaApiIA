@@ -93,6 +93,8 @@ const corsOptions = {
   }
 };
 
+// CC-351 (regla 31): tiempo de cada respuesta por ruta, en memoria; lo muestra el tablero de la consola («Rapidez de las rutas»)
+app.use(require('./middlewares/medir-tiempos').medirTiempos);
 app.use(cors(corsOptions));
 // Traducciones de Porttos, fase 4: idioma de la petición (x-idioma / Accept-Language) para los textos que arma el API
 app.use(require('./helpers/idioma.helper').middleware);
@@ -116,6 +118,7 @@ app.use(validarDominio);
 app.use('/', require('./routes/bienvenida.routes')); // usuario 2026-11-29: bienvenida (GET /) con el estilo del portal: el API está arriba
 app.use('/api/salud', require('./routes/salud.routes')); // CC-279: latido de la web (sin sesión): API viva y base de datos
 app.use('/api/dashboard', require("./routes/dashboard.routes"));
+app.use('/api/tablero-consola', require('./routes/tablero-consola/tablero-consola.routes')); // CC-351: tablero de administración de la consola
 app.use("/api/actividades", require("./routes/actividades.routes"));
 app.use("/api/actividades-roles", require("./routes/actividades-roles.routes"));
 app.use("/api/tipos-actividad", require("./routes/tipos-actividad.routes"));

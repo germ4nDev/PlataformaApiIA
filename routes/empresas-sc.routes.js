@@ -16,9 +16,9 @@ const router = Router();
 
 // router.use(validarJWT);
 
-router.get("/", getEmpresasSC);
+router.get("/", validarJWT, getEmpresasSC);
 
-router.get("/:id", getEmpresaSCById);
+router.get("/:id", validarJWT, getEmpresaSCById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_SUSCEMP_CREAR')], createEmpresaSC);
 

@@ -19,12 +19,11 @@ const TicketsSoporte = require('../controllers/tickets-soporte.controller'); // 
 
 const router = Router();
 
-// router.use(validarSesion);
-// router.use(validarJWT);
+// Cierre del CC-337 (2026-12-03): la lectura deja de ser pública; pide token y sesión como Países (la web manda el token en cada
+// petición). Sin llave de actividad: quien entra a la administración de Tickets ya la ve por el menú.
+router.get("/", [validarJWT, validarSesion], getTickets);
 
-router.get("/", getTickets);
-
-router.get("/:id", getTicketById);
+router.get("/:id", [validarJWT, validarSesion], getTicketById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_TICKETS_CREAR')], createTicket);
 

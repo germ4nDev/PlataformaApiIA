@@ -19,9 +19,9 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getScripts);
+router.get("/", validarJWT, getScripts);
 
-router.get("/:id", getScriptById);
+router.get("/:id", validarJWT, getScriptById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_SCRIPTS_CREAR')], createScript);
 

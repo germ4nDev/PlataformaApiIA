@@ -21,9 +21,9 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getRequerimientos);
+router.get("/", validarJWT, getRequerimientos);
 
-router.get("/:id", getRequerimientoById);
+router.get("/:id", validarJWT, getRequerimientoById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_REQUERIMIENTOS_CREAR')], createRequerimiento);
 

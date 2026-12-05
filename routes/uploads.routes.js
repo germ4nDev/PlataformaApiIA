@@ -17,16 +17,16 @@ const {
 const router = Router();
 // router.use(validarSesion);[validarJWT, validarSesion], 
 
-router.post("/folder", createFolder);
+router.post("/folder", validarJWT, validarSesion, createFolder);
 
-router.post("/:suc/:type/:usu", uploadResource);
+router.post("/:suc/:type/:usu", validarJWT, validarSesion, uploadResource);
 
 router.get("/:suc/:type/:fileName", showResource);
 
-router.delete("/:suc/:type/:usu/:fileName", deleteResource);
+router.delete("/:suc/:type/:usu/:fileName", validarJWT, validarSesion, deleteResource);
 
-router.delete("/file/:suc/:type/:usu/:fileName", deleteResource);
+router.delete("/file/:suc/:type/:usu/:fileName", validarJWT, validarSesion, deleteResource);
 
-router.delete("/clear/:suc/:usu/:type", clearCategoryFolder);
+router.delete("/clear/:suc/:usu/:type", validarJWT, validarSesion, clearCategoryFolder);
 
 module.exports = router;

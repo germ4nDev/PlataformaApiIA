@@ -21,11 +21,11 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getRoles);
+router.get("/", validarJWT, getRoles);
 
-router.get("/:id", getRoleById);
+router.get("/:id", validarJWT, getRoleById);
 
-router.get("/app/:appCode", getRolesByApp);
+router.get("/app/:appCode", validarJWT, getRolesByApp);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_ROLES_CREAR')], createRole);
 

@@ -20,9 +20,9 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getUsuariosEmpresas);
+router.get("/", validarJWT, getUsuariosEmpresas);
 
-router.get("/:id", getUsuarioEmpresaById);
+router.get("/:id", validarJWT, getUsuarioEmpresaById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_USUSC_EMPRESAS')], createUsuarioEmpresa);
 

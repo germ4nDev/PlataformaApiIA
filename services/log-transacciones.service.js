@@ -16,7 +16,7 @@ class LogsTransaccionService {
    */
   async getLogsTransacciones() {
     return await this.model.findAll({
-      order: [['fechaCreacion', 'DESC']]
+      order: [['fecha', 'DESC']]
     });
   }
 

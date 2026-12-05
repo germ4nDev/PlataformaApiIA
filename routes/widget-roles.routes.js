@@ -17,11 +17,11 @@ const router = Router();
 //router.use(validarJWT);
 // router.use(validarSesion);
 
-router.get("/", getWidgetsRoles);
+router.get("/", validarJWT, getWidgetsRoles);
 
-router.get("/acti/:ac", getWidgetByCodeWidget);
+router.get("/acti/:ac", validarJWT, getWidgetByCodeWidget);
 
-router.get("/role/:ro", getWidgetByCodeRole);
+router.get("/role/:ro", validarJWT, getWidgetByCodeRole);
 
 router.post("/bulk/:id", [validarJWT, validarSesion, validarPermiso('ACT_WDGT_ROLES')], createBulkWidgetsRoles);
 

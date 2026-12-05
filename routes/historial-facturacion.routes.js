@@ -33,9 +33,9 @@ router.post("/procesar-crear", [validarJWT, validarSesion, validarPermiso('ACT_F
 
 router.post("/manual", [validarJWT, validarSesion, validarPermiso('ACT_FACTURACION_CREAR')], createHistorialManual);
 
-router.get("/", getHistoriales);
+router.get("/", validarJWT, getHistoriales);
 
-router.get("/:id", getHistorialById);
+router.get("/:id", validarJWT, getHistorialById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_FACTURACION_CREAR')], createHistorial);
 

@@ -18,11 +18,11 @@ const router = Router();
 //router.use(validarJWT);
 // router.use(validarSesion);
 
-router.get("/", getActividadesRoles);
+router.get("/", validarJWT, getActividadesRoles);
 
-router.get("/acti/:ac", getActividadByCodeActividad);
+router.get("/acti/:ac", validarJWT, getActividadByCodeActividad);
 
-router.get("/role/:ro", getActividadByCodeRole);
+router.get("/role/:ro", validarJWT, getActividadByCodeRole);
 
 router.post("/bulk/:id", [validarJWT, validarSesion, validarPermiso('ACT_ROLES_PERMISOS')], createBulkActividadesRoles);
 

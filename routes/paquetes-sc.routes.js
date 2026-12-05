@@ -21,9 +21,9 @@ const router = Router();
 // router.use(validarSesion);
 // router.use(validarJWT);
 
-router.get("/", getPaquetes);
+router.get("/", validarJWT, getPaquetes);
 
-router.get("/:id", getPaqueteById);
+router.get("/:id", validarJWT, getPaqueteById);
 
 router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_SUSCPAQ_CREAR')], createPaquete);
 
