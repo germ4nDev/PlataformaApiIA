@@ -1,6 +1,6 @@
 /*
     Author: John Castañeda
-    Ruta: /api/seguimientos
+    Ruta: /api/servidores
 */
 const { Router } = require("express");
 const { validarJWT } = require("../middlewares/validar-jwt");
@@ -17,17 +17,15 @@ const { validarPermiso } = require('../middlewares/validar-permiso');
 
 const router = Router();
 
-router.use(validarSesion);
-// router.use(validarJWT);
+// Token antes que sesión en cada ruta: así validarSesion compara el usuario de la sesión con el del token (CC-361)
+router.get("/", [validarJWT, validarSesion], getServidores);
 
-router.get("/", validarJWT, getServidores);
+router.get("/:id", [validarJWT, validarSesion], getServidorById);
 
-router.get("/:id", validarJWT, getServidorById);
+router.post("/", [validarJWT, validarSesion, validarPermiso('ACT_SERVIDORES_CREAR')], createServidor);
 
-router.post("/", [validarJWT, validarPermiso('ACT_SERVIDORES_CREAR')], createServidor);
+router.put("/:id", [validarJWT, validarSesion, validarPermiso('ACT_SERVIDORES_MODIFICAR')], updateServidor);
 
-router.put("/:id", [validarJWT, validarPermiso('ACT_SERVIDORES_MODIFICAR')], updateServidor);
-
-router.delete("/:id", [validarJWT, validarPermiso('ACT_SERVIDORES_ELIMINAR')], deleteServidor);
+router.delete("/:id", [validarJWT, validarSesion, validarPermiso('ACT_SERVIDORES_ELIMINAR')], deleteServidor);
 
 module.exports = router;

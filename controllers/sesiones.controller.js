@@ -1,92 +1,57 @@
 /*
     Author: German Valencia
-    Refactored for: QPLUS Architecture, Context Injection & Audit Standards (Sesiones)
+    Controlador de sesiones (/api/sesiones). Capa delgada: valida la entrada (validarCon), llama al servicio y los errores salen por
+    manejar → responderError (400 / 404, nunca 500 por una entrada mala; regla 31).
+    Las escrituras son sobre la sesión del propio usuario (excepción de la matriz de permisos): el usuario sale del token (validarJWT),
+    nunca del cuerpo; la sesión de otro usuario responde 404 (CC-358).
 */
-const { response } = require("express");
-const SesionesService = require("../services/sesiones.service");
+const Joi = require('joi');
+const SesionesService = require('../services/sesiones.service');
+const { validarCon } = require('../helpers/errores.helper');
+const { manejar, contextoUsuario } = require('../helpers/controlador.helper');
 
 const service = new SesionesService();
 
-const getSesiones = async (req, res = response) => {
-  try {
-    const sesiones = await service.getSesiones();
-    return res.status(200).json({ ok: true, sesiones });
-  } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      ok: false,
-      msg: error.msg || "Error interno al obtener las sesiones activas."
-    });
-  }
-};
+const IdSchema = Joi.object({
+  id: Joi.string().trim().max(200).required(),
+});
 
-const getSesionesActivas = async (req, res = response) => {
-  try {
-    const sesiones = await service.getSesionesActivas();
-    return res.status(200).json({ ok: true, sesiones });
-  } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      ok: false,
-      msg: error.msg || "Error interno al obtener las sesiones activas."
-    });
-  }
-};
+/** Usuario dueño de la sesión: el del token. */
+const dueno = (req) => contextoUsuario(req).codigoUsuario;
 
-const getSesionById = async (req, res = response) => {
-  try {
-    const { id } = req.params;
-    const sesion = await service.getSesionById(id);
-    return res.status(200).json({ ok: true, sesion });
-  } catch (error) {
-    return res.status(error.statusCode || 404).json({
-      ok: false,
-      msg: error.msg || "Error al obtener la sesión solicitada."
-    });
-  }
-};
+const getSesiones = manejar('SESIONES', async (req, res) => {
+  const sesiones = await service.getSesiones();
+  return res.status(200).json({ ok: true, sesiones });
+});
 
-const registrarSesion = async (req, res = response) => {
-  try {
-    const dataDTO = { ...req.body };
-    // console.log('sesion despues dto', dataDTO);
-    const sesion = await service.registrarSesion(dataDTO);
-    return res.status(201).json({ ok: true, sesion });
-  } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      ok: false,
-      msg: error.msg || "Error al registrar la sesión.",
-      detalles: error.details || null
-    });
-  }
-};
+const getSesionesActivas = manejar('SESIONES', async (req, res) => {
+  const sesiones = await service.getSesionesActivas();
+  return res.status(200).json({ ok: true, sesiones });
+});
 
-const actualizarContextoNavegacion = async (req, res = response) => {
-  try {
-    const { id } = req.params;
-    const resultado = await service.actualizarContextoNavegacion(id, req.body);
-    return res.status(200).json({ ok: true, ...resultado });
-  } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      ok: false,
-      msg: error.msg || "Error al actualizar el contexto de navegación."
-    });
-  }
-};
+const getSesionById = manejar('SESIONES', async (req, res) => {
+  const { id } = validarCon(IdSchema, req.params);
+  const sesion = await service.getSesionById(id, { dueno: dueno(req) });
+  return res.status(200).json({ ok: true, sesion });
+});
 
-const cerrarSesion = async (req, res = response) => {
-  try {
-    const { id } = req.params;
-    await service.cerrarSesion(id);
-    return res.status(200).json({
-      ok: true,
-      msg: "Sesión cerrada correctamente."
-    });
-  } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      ok: false,
-      msg: error.msg || "Error al cerrar la sesión."
-    });
-  }
-};
+const registrarSesion = manejar('SESIONES', async (req, res) => {
+  // El SesionDTO valida el resto; el usuario es siempre el del token
+  const sesion = await service.registrarSesion({ ...req.body, codigoUsuario: dueno(req) });
+  return res.status(201).json({ ok: true, sesion });
+});
+
+const actualizarContextoNavegacion = manejar('SESIONES', async (req, res) => {
+  const { id } = validarCon(IdSchema, req.params);
+  const resultado = await service.actualizarContextoNavegacion(id, req.body || {}, { dueno: dueno(req) });
+  return res.status(200).json({ ok: true, ...resultado });
+});
+
+const cerrarSesion = manejar('SESIONES', async (req, res) => {
+  const { id } = validarCon(IdSchema, req.params);
+  await service.cerrarSesion(id, { dueno: dueno(req) });
+  return res.status(200).json({ ok: true, msg: 'Sesión cerrada correctamente.' });
+});
 
 module.exports = {
   getSesiones,

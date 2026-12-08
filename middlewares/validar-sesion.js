@@ -3,6 +3,7 @@ const { sequelize } = require('../database/connection'); // Ajusta la ruta a tu 
 
 // 2. Importas la función creadora del modelo
 const { SesionModel } = require('../models/sesion'); // Ajusta la ruta a tu carpeta models
+const { sesionDelUsuario } = require('../utils/seguridad/sesion-propia');
 
 // 🟢 3. ¡LA CLAVE! Instancias el modelo pasándole la conexión
 const PTL_Sesiones = SesionModel(sequelize);
@@ -28,6 +29,11 @@ const validarSesion = async (req, res, next) => {
         ok: false,
         msg: 'Sesión inactiva o reemplazada desde otro dispositivo.'
       });
+    }
+
+    // La sesión solo vale para quien la abrió: x-sesion-id de otro usuario con token propio → 401 (CC-360)
+    if (sesionDelUsuario(sesionDB, req.codigoUsuario) === 'ajena') {
+      return res.status(401).json({ ok: false, msg: 'La sesión no corresponde al usuario.' });
     }
 
     req.sesionContexto = sesionDB;

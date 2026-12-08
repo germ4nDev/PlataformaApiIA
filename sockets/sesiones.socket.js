@@ -62,43 +62,11 @@ function configurarSockets(io) {
       }
     });
 
-    socket.on('actualizar-contexto', async (data) => {
-      try {
-        if (!data.codigoSesion) return;
-
-        const camposAActualizar = {
-          ultimaActividad: data.fechaActualizacion
-        };
-
-        if (data.codigoSuscriptor !== undefined) {
-          camposAActualizar.codigoSuscriptor = data.codigoSuscriptor;
-        }
-
-        if (data.codigoAplicacion !== undefined) {
-          camposAActualizar.codigoAplicacion = data.codigoAplicacion;
-        }
-
-        if (data.codigoSuite !== undefined) {
-          camposAActualizar.codigoSuite = data.codigoSuite;
-        }
-
-        if (data.codigoEmpresaSC !== undefined) {
-          camposAActualizar.codigoEmpresaSC = data.codigoEmpresaSC;
-        }
-
-        if (data.codigoModulo !== undefined) {
-          camposAActualizar.codigoModulo = data.codigoModulo;
-        }
-
-        // Ejecutamos el UPDATE con tu modelo de Sequelize
-        await Sesion.update(camposAActualizar, {
-          where: { codigoSesion: data.codigoSesion }
-        });
-
-      } catch (error) {
-        console.error('Error actualizando el contexto de la sesión:', error);
-      }
-    });
+    // 'actualizar-contexto' (socket-manager.service de la web) NO escribe (CC-358): el contexto se guarda por una sola vía,
+    // POST /api/sesiones/contexto (contexto-navegacion.service), que valida el token y que la sesión sea del propio usuario.
+    // Este manejador usaba un `Sesion` nunca importado y nunca escribió; escribir aquí duplicaría cada cambio de pantalla y dejaría
+    // cambiar el contexto de una sesión ajena sin token. Se escucha y se ignora para no dejar el evento sin dueño.
+    socket.on('actualizar-contexto', () => {});
 
     // Desconexión (Capa 8)
     socket.on('disconnect', async () => {

@@ -1,43 +1,30 @@
 /* Author: German Valencia */
-// Importamos el servicio en lugar del modelo
+const Joi = require('joi');
 const SesionesService = require('../services/sesiones.service');
+const { responderError, validarCon } = require('../helpers/errores.helper');
+const { contextoUsuario } = require('../helpers/controlador.helper');
 const sesionesService = new SesionesService();
+
+/** Entrada: el código de la sesión es obligatorio; el resto es el contexto de navegación (lo filtra el servicio). */
+const ContextoSesionSchema = Joi.object({
+  codigoSesion: Joi.string().trim().max(200).required()
+    .messages({ 'any.required': 'El código de sesión es obligatorio', 'string.empty': 'El código de sesión es obligatorio' }),
+}).unknown(true);
 
 const actualizarContextoSesion = async (req, res) => {
   try {
-    // Extraemos el código de sesión y empaquetamos el resto como el DTO/Contexto
-    const { codigoSesion, ...datosContexto } = req.body;
+    const { codigoSesion, ...datosContexto } = validarCon(ContextoSesionSchema, req.body || {});
 
-    if (!codigoSesion) {
-      return res.status(400).json({
-        ok: false,
-        msg: 'El código de sesión es obligatorio'
-      });
-    }
+    // Solo la sesión del propio usuario (el del token); la de otro responde 404 (CC-358)
+    await sesionesService.actualizarContextoNavegacion(codigoSesion, datosContexto, { dueno: contextoUsuario(req).codigoUsuario });
 
-    // 🟢 AGREGA ESTA LÍNEA PARA VER QUÉ LLEGA DESDE ANGULAR
-    console.log(`🔎 [POST CONTEXTO] Buscando sesión: "${codigoSesion}"`);
-    // console.log(`🔎 [POST CONTEXTO] Datos a actualizar:`, datosContexto);   // [ruido de consola: comentado 2026-10-26]
-
-    if (!codigoSesion) {
-      return res.status(400).json({ ok: false, msg: 'Falta el código de sesión' });
-    }
-
-    // 🟢 Delegamos TODA la responsabilidad de negocio y base de datos al servicio
-    await sesionesService.actualizarContextoNavegacion(codigoSesion, datosContexto);
-
-    // Retornamos éxito si el servicio no arrojó errores
     return res.status(200).json({
       ok: true,
       msg: 'Contexto de sesión actualizado correctamente'
     });
-
   } catch (error) {
-    console.error('❌ [CONTROLLER] Error actualizando contexto vía POST:', error);
-    return res.status(500).json({
-      ok: false,
-      msg: 'Error interno del servidor al actualizar el contexto'
-    });
+    // Regla 31: entrada mala → 400; sesión inexistente (p. ej. el código guardado de una sesión anterior) → 404; nunca 500
+    return responderError(res, error, 'CONTEXTO SESION');
   }
 };
 

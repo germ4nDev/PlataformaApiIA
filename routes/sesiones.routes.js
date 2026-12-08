@@ -19,15 +19,14 @@ const {
 
 const router = Router();
 
-// router.use(validarSesion);
-// router.use(validarJWT);
-// , [ validarPermiso('ACT_SESIONES_VER') ],
+// Lista de sesiones activas de todos (nombre, correo, dispositivo): solo con ACT_SESIONES_VER (078; CC-359).
+// «/activas» corrige el «/activaas» que nadie llamaba.
+router.get("/", [validarJWT, validarSesion, validarPermiso('ACT_SESIONES_VER')], getSesionesActivas);
 
-router.get("/", validarJWT, getSesionesActivas);
+router.get("/activas", [validarJWT, validarSesion, validarPermiso('ACT_SESIONES_VER')], getSesionesActivas);
 
-router.get("/activaas", validarJWT, getSesionesActivas);
-
-router.get("/:id", validarJWT, getSesionById);
+// Una sesión: solo la propia (la de otro usuario responde 404)
+router.get("/:id", [validarJWT, validarSesion], getSesionById);
 
 router.post("/", validarJWT, registrarSesion);
 

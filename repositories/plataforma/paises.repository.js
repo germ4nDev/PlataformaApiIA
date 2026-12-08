@@ -1,8 +1,9 @@
 /*
     Author: German Valencia
     Pattern: PLATAFORMA Repository - Países (PTL_Paises, migración 039)
-      listar() / obtener(codigo) / crear(p, usuario) / modificar(codigo, p, usuario) / eliminar(codigo)
-      listasQueLoUsan(codigo)   cuántas listas de precios tienen ese país (no se puede eliminar; se inactiva)
+      listar() / obtener(codigo) / crear(p, usuario) / modificar(codigo, p, usuario) / inactivar(codigo, usuario)
+    Retirar = inactivar, nunca borrar (patrón de administración; CC-363). El DELETE físico y el conteo de listas que lo usan
+    salieron a _respaldos/2026-12-05_retiro-inactivar (AD-10): un país inactivo sigue en las listas de precios que lo tienen.
 */
 const { QueryTypes } = require('sequelize');
 const { db } = require('../../database/connection');
@@ -27,11 +28,7 @@ const modificar = (codigoPais, p, usuario) => ejecutar(`UPDATE dbo.PTL_Paises SE
   zonaHoraria = :zonaHoraria, idioma = :idioma, descripcion = :descripcion, estadoPais = :estadoPais, codigoUsuarioModificacion = :usuario, fechaModificacion = SYSUTCDATETIME()
   WHERE codigoPais = :codigoPais`, { ...p, codigoPais, estadoPais: p.estadoPais ? 1 : 0, usuario });
 
-const eliminar = (codigoPais) => ejecutar('DELETE FROM dbo.PTL_Paises WHERE codigoPais = :codigoPais', { codigoPais });
+const inactivar = (codigoPais, usuario) => ejecutar(`UPDATE dbo.PTL_Paises SET estadoPais = 0, codigoUsuarioModificacion = :usuario,
+  fechaModificacion = SYSUTCDATETIME() WHERE codigoPais = :codigoPais`, { codigoPais, usuario });
 
-async function listasQueLoUsan(codigoPais) {
-  const [f] = await q('SELECT COUNT(*) AS n FROM dbo.PTL_ListasPrecios WHERE paisAplica = :codigoPais', { codigoPais });
-  return Number(f?.n || 0);
-}
-
-module.exports = { listar, obtener, crear, modificar, eliminar, listasQueLoUsan };
+module.exports = { listar, obtener, crear, modificar, inactivar };
